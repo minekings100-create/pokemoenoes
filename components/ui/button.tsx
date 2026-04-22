@@ -1,3 +1,4 @@
+import { isValidElement } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -44,12 +45,32 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  render,
+  nativeButton,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  // Base UI's Button assumes nativeButton=true, which triggers a warning when
+  // the render target isn't actually a native <button> (e.g. a Next.js <Link>
+  // rendering an <a>). Auto-detect the common case of a non-button React
+  // element and flip nativeButton to false so consumers don't have to repeat
+  // `nativeButton={false}` at every call site.
+  //
+  // Edge case not covered: if `render` is a FUNCTION returning a non-button
+  // element, we can't statically introspect it. In that case, pass
+  // `nativeButton={false}` explicitly at the call site.
+  const resolvedNativeButton =
+    nativeButton !== undefined
+      ? nativeButton
+      : isValidElement(render) && render.type !== "button"
+        ? false
+        : true
+
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      nativeButton={resolvedNativeButton}
+      render={render}
       {...props}
     />
   )

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Orbitron } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const orbitron = Orbitron({
@@ -22,7 +24,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="nl" className={orbitron.variable} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange={false}
+        >
+          {children}
+          <Toaster richColors position="top-center" />
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

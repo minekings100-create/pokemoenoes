@@ -1,10 +1,12 @@
-import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Page() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background text-foreground">
-      <h1 className="text-4xl font-bold">Pokemoenoes</h1>
-      <Button>Pikachu-knop</Button>
+    <main className="relative flex min-h-screen items-center justify-center bg-background text-foreground">
+      <div className="absolute right-6 top-6">
+        <ThemeToggle />
+      </div>
+      <h1 className="text-4xl font-bold text-primary">Pokemoenoes</h1>
     </main>
   );
 }

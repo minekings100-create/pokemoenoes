@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { FloatingOrb } from "@/components/animations/floating-orb";
+import { MultiOrb } from "@/components/animations/multi-orb";
 import { ParticleField } from "@/components/animations/particle-field";
 
 export function Hero() {
   return (
     <section className="relative flex min-h-[80vh] items-center justify-center overflow-hidden px-4 py-20 md:px-6">
-      <FloatingOrb className="-top-24 left-1/2 -translate-x-1/2" size={720} />
+      <MultiOrb />
       <ParticleField />
 
       <div className="relative z-10 mx-auto max-w-3xl text-center">

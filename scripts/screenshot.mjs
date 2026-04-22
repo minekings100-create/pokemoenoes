@@ -31,19 +31,29 @@ for (const shot of shots) {
   await page.screenshot({ path: out, fullPage: false });
   console.log(`wrote ${out}`);
 
-  // Desktop viewports also get a Squirtle-variant shot to verify the selector
-  // re-loads the video immediately.
+  // Full-page variant (captures "Nieuw binnen", Sale, Shop per set etc.)
+  const fullOut = path.join(outDir, `${shot.name}-full.png`);
+  await page.screenshot({ path: fullOut, fullPage: true });
+  console.log(`wrote ${fullOut}`);
+
+  // Desktop: also take a snapshot after hovering over a Chase cards badge
+  // to verify the HoverCard popover renders.
   if (shot.width >= 1024) {
     try {
-      await page.click('button[aria-pressed]:has-text("Team Squirtle")', {
-        timeout: 2000,
-      });
-      await page.waitForTimeout(1500);
-      const squirtleOut = path.join(outDir, `${shot.name}-squirtle.png`);
-      await page.screenshot({ path: squirtleOut, fullPage: false });
-      console.log(`wrote ${squirtleOut}`);
+      // Scroll to New Arrivals section
+      await page.evaluate(() =>
+        document.querySelector("h2")?.scrollIntoView({ block: "start" }),
+      );
+      await page.waitForTimeout(500);
+      const badge = page.locator('[aria-label="Bekijk chase cards uit deze set"]').first();
+      await badge.hover({ timeout: 2000 });
+      // Wait for HoverCard to mount + open (openDelay=150, then animation)
+      await page.waitForTimeout(1200);
+      const hoverOut = path.join(outDir, `${shot.name}-chase-hover.png`);
+      await page.screenshot({ path: hoverOut, fullPage: false });
+      console.log(`wrote ${hoverOut}`);
     } catch (err) {
-      console.log(`(skip squirtle variant for ${shot.name}: ${err.message})`);
+      console.log(`(skip chase hover for ${shot.name}: ${err.message})`);
     }
   }
 

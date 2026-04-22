@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ChaseCardsBadge } from "./chase-cards-badge";
 import { HolographicCard } from "./holographic-card";
 import { PriceDisplay } from "./price-display";
 import { StockIndicator } from "./stock-indicator";
@@ -38,6 +39,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <span className="absolute left-2 top-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-neutral-100 backdrop-blur-sm">
             {LANG_LABEL[product.language] ?? product.language}
           </span>
+          <ChaseCardsBadge chaseCards={product.chase_cards_top} />
         </div>
 
         <div className="flex flex-1 flex-col gap-1 px-1 pb-1 pt-3">

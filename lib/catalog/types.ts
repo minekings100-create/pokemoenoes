@@ -55,6 +55,23 @@ export type ProductImageRow = {
   created_at: string;
 };
 
+export type ChaseCardRow = {
+  id: string;
+  product_id: string;
+  card_name: string;
+  variant: string | null;
+  psa10_price_cents: number;
+  image_url: string | null;
+  rank: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ChaseCardSummary = Pick<
+  ChaseCardRow,
+  "card_name" | "variant" | "psa10_price_cents" | "rank"
+>;
+
 export type ProductWithVariants = ProductRow & {
   set: Pick<SetRow, "id" | "name" | "slug" | "era"> | null;
   variants: ProductVariantRow[];
@@ -75,4 +92,6 @@ export type ProductCardData = {
   min_compare_at_cents: number | null;
   variant_count: number;
   total_stock: number;
+  /** Top 3 chase cards for sealed products, sorted by rank asc. Empty for non-sealed. */
+  chase_cards_top: ChaseCardSummary[];
 };

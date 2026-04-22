@@ -1,5 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
+  ChaseCardRow,
+  ChaseCardSummary,
   ProductCardData,
   ProductWithVariants,
   SetRow,
@@ -20,6 +22,7 @@ type ProductBaseRow = {
     compare_at_price_cents: number | null;
     stock: number;
   }[];
+  chase_cards: ChaseCardSummary[];
 };
 
 function toCardData(row: ProductBaseRow): ProductCardData {
@@ -29,6 +32,9 @@ function toCardData(row: ProductBaseRow): ProductCardData {
     .filter((c): c is number => c != null);
   const totalStock = row.product_variants.reduce((s, v) => s + v.stock, 0);
   const firstImage = [...row.product_images].sort((a, b) => a.sort_order - b.sort_order)[0];
+  const topChase = [...(row.chase_cards ?? [])]
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 3);
 
   return {
     id: row.id,
@@ -44,6 +50,7 @@ function toCardData(row: ProductBaseRow): ProductCardData {
     min_compare_at_cents: compareAts.length ? Math.min(...compareAts) : null,
     variant_count: row.product_variants.length,
     total_stock: totalStock,
+    chase_cards_top: topChase,
   };
 }
 
@@ -51,7 +58,8 @@ const SELECT_CARD =
   "id,name,slug,type,language,is_preorder,created_at," +
   "sets:set_id(name,slug)," +
   "product_images(url,alt,sort_order)," +
-  "product_variants(price_cents,compare_at_price_cents,stock)";
+  "product_variants(price_cents,compare_at_price_cents,stock)," +
+  "chase_cards(card_name,variant,psa10_price_cents,rank)";
 
 export async function getNewArrivals(limit = 8): Promise<ProductCardData[]> {
   const supabase = await createSupabaseServerClient();
@@ -144,6 +152,19 @@ export async function getProductBySlug(slug: string): Promise<ProductWithVariant
 function conditionOrder(value: string | null): number {
   const order: Record<string, number> = { NM: 0, LP: 1, MP: 2, HP: 3 };
   return value != null && value in order ? order[value]! : 99;
+}
+
+export async function getChaseCardsForProduct(
+  productId: string,
+): Promise<ChaseCardRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("chase_cards")
+    .select("*")
+    .eq("product_id", productId)
+    .order("rank", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as ChaseCardRow[];
 }
 
 export async function getRelatedProducts(

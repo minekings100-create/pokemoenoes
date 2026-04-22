@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="OBF 125 CHARIZARD EX">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD60A"/>
+      <stop offset="60%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#0A0A0F"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="800" fill="url(#g)"/>
+  <rect width="600" height="800" fill="url(#grid)"/>
+  <g font-family="-apple-system, system-ui, sans-serif" fill="#ffffff" text-anchor="middle">
+    <text x="300" y="380" font-size="48" font-weight="700" letter-spacing="2">OBF 125</text>
+    <text x="300" y="440" font-size="24" font-weight="500" letter-spacing="3" opacity="0.85">CHARIZARD EX</text>
+  </g>
+</svg>

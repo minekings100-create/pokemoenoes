@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Orbitron } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 import "./globals.css";
 
 const orbitron = Orbitron({
@@ -15,7 +17,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   ),
-  title: "Pokemoenoes — Binnenkort verkrijgbaar",
+  title: {
+    default: "Pokemoenoes — Pokémon TCG shop",
+    template: "%s — Pokemoenoes",
+  },
   description:
     "De Nederlandse thuisbasis voor Pokémon TCG. Sealed boosters en losse kaarten — raw én graded.",
   openGraph: {
@@ -23,23 +28,10 @@ export const metadata: Metadata = {
     locale: "nl_NL",
     url: "/",
     siteName: "Pokemoenoes",
-    title: "Pokemoenoes — Binnenkort verkrijgbaar",
-    description:
-      "De Nederlandse thuisbasis voor Pokémon TCG. Sealed boosters en losse kaarten — raw én graded.",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Pokemoenoes — Binnenkort verkrijgbaar",
-    description:
-      "De Nederlandse thuisbasis voor Pokémon TCG. Sealed boosters en losse kaarten — raw én graded.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "/",
-  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
 };
 
 export default function RootLayout({
@@ -56,7 +48,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <Header />
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
           <Toaster richColors position="top-center" />
         </ThemeProvider>
       </body>

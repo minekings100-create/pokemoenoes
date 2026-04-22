@@ -10,9 +10,7 @@ export function WaitlistReminder() {
           Meld je aan voor de launch-lijst en ontvang als eerste een bericht wanneer we live gaan.
         </p>
         <div className="mt-6">
-          <Button asChild>
-            <Link href="/#waitlist">Inschrijven</Link>
-          </Button>
+          <Button render={<Link href="/#waitlist" />}>Inschrijven</Button>
         </div>
       </div>
     </section>

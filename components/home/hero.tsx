@@ -22,11 +22,15 @@ export function Hero() {
           Alles uit eigen voorraad, vanuit Nederland verzonden.
         </p>
         <div className="mt-8 flex items-center justify-center gap-3">
-          <Button asChild size="lg">
-            <Link href="/shop">Shop bekijken</Link>
+          <Button render={<Link href="/shop" />} size="lg">
+            Shop bekijken
           </Button>
-          <Button asChild size="lg" variant="ghost">
-            <Link href="/shop?type=single">Losse kaarten</Link>
+          <Button
+            render={<Link href="/shop?type=single" />}
+            size="lg"
+            variant="ghost"
+          >
+            Losse kaarten
           </Button>
         </div>
       </div>

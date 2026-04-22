@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FloatingOrb } from "@/components/animations/floating-orb";
-import { LightningParticles } from "@/components/animations/lightning-particles";
+import { ParticleField } from "@/components/animations/particle-field";
 
 export function Hero() {
   return (
     <section className="relative flex min-h-[80vh] items-center justify-center overflow-hidden px-4 py-20 md:px-6">
       <FloatingOrb className="-top-24 left-1/2 -translate-x-1/2" size={720} />
-      <LightningParticles />
+      <ParticleField />
 
       <div className="relative z-10 mx-auto max-w-3xl text-center">
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-background/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">

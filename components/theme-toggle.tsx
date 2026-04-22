@@ -9,6 +9,9 @@ export function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
+  // Canonical next-themes SSR-safety pattern: defer icon + aria-label render
+  // until after hydration so server/client output matches.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
 
   const current = mounted ? resolvedTheme : undefined;

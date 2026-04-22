@@ -9,8 +9,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-const MAX_TILT = 18; // deg
-const HOVER_SCALE = 1.06;
+const MAX_TILT = 8; // deg — subtiel, premium
+const HOVER_SCALE = 1.02;
 
 export function HolographicCard({
   children,
@@ -46,15 +46,15 @@ export function HolographicCard({
     const rotY = (px - 0.5) * 2 * MAX_TILT;
     const rotX = -(py - 0.5) * 2 * MAX_TILT;
 
-    card.style.transition = "transform 50ms ease-out";
+    card.style.transition = "transform 60ms ease-out";
     card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${HOVER_SCALE})`;
 
     if (glare) {
-      glare.style.opacity = "1";
+      glare.style.opacity = "0.25";
       glare.style.transform = `translateX(${(px - 0.5) * 160}%)`;
     }
     if (sheen) {
-      sheen.style.opacity = "0.3";
+      sheen.style.opacity = "0.08";
     }
   }
 
@@ -76,7 +76,7 @@ export function HolographicCard({
     if (sheen) sheen.style.opacity = "0";
   }
 
-  // Reduced motion OR touch device: just render children with active:scale feedback
+  // Reduced motion OR touch device: simple tap-feedback, no tilt/holo
   if (reduce || coarsePointer) {
     return (
       <div className={`transition-transform active:scale-[0.97] ${className}`}>
@@ -90,37 +90,37 @@ export function HolographicCard({
       ref={wrapRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={className}
+      className={`group ${className}`}
       style={{ perspective: "1200px" }}
     >
       <div
-        className="relative overflow-hidden rounded-xl"
+        className="relative"
         style={{ transformStyle: "preserve-3d", willChange: "transform" }}
       >
         {children}
 
-        {/* Holographic glare strip — moves horizontally with mouse X */}
+        {/* Holographic glare strip — sweeps across the card face */}
         <div
           data-holo-glare
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-xl transition-opacity"
           style={{
             background:
-              "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.6) 50%, transparent 70%)",
+              "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%)",
             mixBlendMode: "overlay",
             opacity: 0,
           }}
         />
 
-        {/* Rainbow sheen — fades in on hover */}
+        {/* Rainbow sheen — subtle hint only; soft-light keeps it a whisper */}
         <div
           data-holo-sheen
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-300"
+          className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-[400ms] ease-out"
           style={{
             background:
               "conic-gradient(from 0deg, #ff006e, #ffd60a, #06ffa5, #00b4d8, #a855f7, #ff006e)",
-            mixBlendMode: "color-dodge",
+            mixBlendMode: "soft-light",
             opacity: 0,
           }}
         />

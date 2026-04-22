@@ -15,11 +15,17 @@ const LANG_LABEL: Record<string, string> = {
 export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <HolographicCard>
+      {/*
+        TCG-card aesthetic: dark frame in both themes, brand-yellow border
+        that lights up on hover, layered yellow+purple glow shadow.
+        Holographic glare + rainbow sheen overlays live inside HolographicCard
+        and layer over this entire frame.
+      */}
       <Link
         href={`/product/${product.slug}`}
-        className="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card/40"
+        className="relative flex h-full flex-col overflow-hidden rounded-xl border border-[rgba(255,255,255,0.08)] bg-neutral-950 p-2 text-neutral-100 shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-[rgba(255,214,10,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.4),0_0_20px_rgba(255,214,10,0.12)]"
       >
-        <div className="relative aspect-[3/4] w-full overflow-hidden bg-muted">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-neutral-900">
           {product.image_url ? (
             <Image
               src={product.image_url}
@@ -29,29 +35,72 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               className="object-cover"
             />
           ) : null}
-          <span className="absolute left-2 top-2 rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-foreground backdrop-blur">
+          <span className="absolute left-2 top-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-neutral-100 backdrop-blur-sm">
             {LANG_LABEL[product.language] ?? product.language}
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col gap-2 p-3">
+        <div className="flex flex-1 flex-col gap-1 px-1 pb-1 pt-3">
           {product.set ? (
-            <span className="text-xs text-muted-foreground">{product.set.name}</span>
+            <span className="text-xs uppercase tracking-wider text-neutral-400">
+              {product.set.name}
+            </span>
           ) : null}
-          <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
+          <h3 className="line-clamp-2 text-sm font-semibold text-neutral-100">
             {product.name}
           </h3>
-          <div className="mt-auto flex items-center justify-between gap-2">
-            <PriceDisplay
+          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+            <PriceText
               minCents={product.min_price_cents}
               maxCents={product.max_price_cents}
               minCompareAtCents={product.min_compare_at_cents}
-              size="sm"
             />
             <StockIndicator stock={product.total_stock} />
           </div>
         </div>
       </Link>
     </HolographicCard>
+  );
+}
+
+/**
+ * Inline price renderer because on the dark TCG frame the shadcn
+ * PriceDisplay muted colors don't quite read — use neutral-200/400 instead.
+ */
+function PriceText({
+  minCents,
+  maxCents,
+  minCompareAtCents,
+}: {
+  minCents: number;
+  maxCents: number;
+  minCompareAtCents: number | null;
+}) {
+  const nl = new Intl.NumberFormat("nl-NL", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+  });
+  const format = (c: number) => nl.format(c / 100).replace(/\s/g, " ");
+  const onSale = minCompareAtCents != null && minCompareAtCents > minCents;
+  const label = minCents === maxCents ? format(minCents) : `vanaf ${format(minCents)}`;
+  const pct = onSale
+    ? Math.round(((minCompareAtCents - minCents) / minCompareAtCents) * 100)
+    : 0;
+
+  return (
+    <div className="flex flex-wrap items-baseline gap-1.5">
+      <span className="text-sm font-semibold text-neutral-100">{label}</span>
+      {onSale ? (
+        <>
+          <span className="text-xs text-neutral-500 line-through">
+            {format(minCompareAtCents!)}
+          </span>
+          <span className="rounded bg-primary/25 px-1 py-0.5 text-[9px] font-semibold text-primary">
+            −{pct}%
+          </span>
+        </>
+      ) : null}
+    </div>
   );
 }

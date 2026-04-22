@@ -33,7 +33,9 @@ export function ParticleField({ className }: { className?: string }) {
     if (!ctx) return;
 
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
-    const particleCount = isMobile ? 40 : 100;
+    // Reduced counts: video fills the hero background so particles are now
+    // just accent sprinkles, not the main visual.
+    const particleCount = isMobile ? 25 : 40;
     const connectionDistance = 60;
     const mouseRadius = 120;
     const dpr = window.devicePixelRatio || 1;

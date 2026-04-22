@@ -5,7 +5,7 @@ import "./globals.css";
 const orbitron = Orbitron({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-orbitron",
+  variable: "--font-sans",
   weight: ["400", "500", "600", "700", "800", "900"],
 });
 
@@ -21,12 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="nl"
-      className={orbitron.variable}
-      suppressHydrationWarning
-    >
-      <body className={orbitron.className}>{children}</body>
+    <html lang="nl" className={orbitron.variable} suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }

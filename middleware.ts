@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { createSupabaseMiddlewareClient } from "@/lib/supabase/middleware";
 
 const ADMIN_PREFIX = "/admin";
@@ -28,7 +29,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const { data: adminRow } = await supabase
+  // Use service_role for the admin_users check. In middleware context the
+  // user's JWT may not reach PostgREST cleanly so RLS (auth.uid()) can miss
+  // the row. user.id here is already authenticated by Supabase Auth.
+  const adminClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const { data: adminRow } = await adminClient
     .from("admin_users")
     .select("is_active")
     .eq("user_id", user.id)

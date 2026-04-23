@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export type AdminSession = {
   userId: string;
@@ -12,7 +13,10 @@ export async function requireAdmin(): Promise<AdminSession> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
 
-  const { data: adminRow, error } = await supabase
+  // service_role for the admin_users lookup — see notes in login action +
+  // middleware. user.id is already verified by Supabase Auth.
+  const admin = createSupabaseAdminClient();
+  const { data: adminRow, error } = await admin
     .from("admin_users")
     .select("role,is_active")
     .eq("user_id", user.id)

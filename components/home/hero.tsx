@@ -22,6 +22,8 @@ export function Hero() {
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
+      // Canonical hydration pattern: read storage client-side and sync state.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (stored === "charizard" || stored === "squirtle") setBg(stored);
     } catch {
       // localStorage unavailable — ignore, use default

@@ -26,8 +26,9 @@ export function ChaseCardsBadge({ chaseCards }: Props) {
   if (chaseCards.length === 0) return null;
 
   return (
-    <HoverCard openDelay={150} closeDelay={80}>
+    <HoverCard>
       <HoverCardTrigger
+        delay={150}
         render={
           <span
             className="absolute bottom-2 left-2 z-10 inline-flex cursor-help items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary backdrop-blur-sm ring-1 ring-primary/30 transition-colors hover:bg-black/85 hover:ring-primary/60"

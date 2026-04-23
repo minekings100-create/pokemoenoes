@@ -1,6 +1,16 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { computeTopVariant } from "./fetchers";
 import { PAGE_SIZE, type ShopFilters } from "./filters";
-import type { ChaseCardSummary, ProductCardData } from "./types";
+import type { ChaseCardSummary, GradingCompany, ProductCardData } from "./types";
+
+type VariantSummary = {
+  variant_type: string;
+  variant_value: string | null;
+  price_cents: number;
+  compare_at_price_cents: number | null;
+  stock: number;
+  grading_company: GradingCompany | null;
+};
 
 type ProductBaseRow = {
   id: string;
@@ -11,14 +21,7 @@ type ProductBaseRow = {
   created_at: string;
   sets: { name: string; slug: string } | null;
   product_images: { url: string; alt: string; sort_order: number }[];
-  product_variants: {
-    variant_type: string;
-    variant_value: string | null;
-    price_cents: number;
-    compare_at_price_cents: number | null;
-    stock: number;
-    grading_company: string | null;
-  }[];
+  product_variants: VariantSummary[];
   chase_cards: ChaseCardSummary[];
 };
 
@@ -32,6 +35,7 @@ function toCardData(row: ProductBaseRow): ProductCardData {
   const topChase = [...(row.chase_cards ?? [])]
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 3);
+  const topVariant = computeTopVariant(row.product_variants);
 
   return {
     id: row.id,
@@ -47,6 +51,7 @@ function toCardData(row: ProductBaseRow): ProductCardData {
     min_compare_at_cents: compareAts.length ? Math.min(...compareAts) : null,
     variant_count: row.product_variants.length,
     total_stock: totalStock,
+    top_variant: topVariant,
     chase_cards_top: topChase,
   };
 }

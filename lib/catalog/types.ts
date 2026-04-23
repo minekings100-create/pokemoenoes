@@ -78,6 +78,14 @@ export type ProductWithVariants = ProductRow & {
   images: Pick<ProductImageRow, "url" | "alt" | "sort_order">[];
 };
 
+export type TopVariant = {
+  type: "condition" | "grade";
+  /** Display label, e.g. "NM" for condition or "PSA 10" for grade */
+  label: string;
+  /** Grading company (PSA/CGC/BGS) if type="grade", else null */
+  company: GradingCompany | null;
+};
+
 export type ProductCardData = {
   id: string;
   name: string;
@@ -92,6 +100,13 @@ export type ProductCardData = {
   min_compare_at_cents: number | null;
   variant_count: number;
   total_stock: number;
+  /**
+   * Top variant to display as a small badge on the card:
+   *   - raw singles: highest in-stock condition (NM > LP > MP > HP)
+   *   - graded: highest grade (PSA 10 > PSA 9 > CGC 9.5 > ...)
+   *   - sealed (single "none" variant): null
+   */
+  top_variant: TopVariant | null;
   /** Top 3 chase cards for sealed products, sorted by rank asc. Empty for non-sealed. */
   chase_cards_top: ChaseCardSummary[];
 };

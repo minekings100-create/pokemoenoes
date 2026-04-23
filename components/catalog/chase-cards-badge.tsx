@@ -13,31 +13,29 @@ type Props = {
   chaseCards: ChaseCardSummary[];
 };
 
+/**
+ * Small "⚡ CHASE CARDS" badge pinned to the bottom-left of a product card's
+ * image area. Hovering reveals a popover with the top 3 chase cards + prices.
+ *
+ * The trigger renders as a <span> (not a button) because the badge lives
+ * INSIDE the parent <Link>, and a nested <button>/<a> would be invalid HTML.
+ * Keyboard users lose popover access — they reach the full chase cards grid
+ * via the product detail page.
+ */
 export function ChaseCardsBadge({ chaseCards }: Props) {
   if (chaseCards.length === 0) return null;
 
   return (
     <HoverCard openDelay={150} closeDelay={80}>
-      {/*
-        Base UI's PreviewCardPrimitive.Trigger uses the `render` prop pattern
-        (same as Button — no asChild support). Passing a React element renders
-        that element with the trigger's refs/handlers attached.
-      */}
       <HoverCardTrigger
         render={
-          <button
-            type="button"
-            className="pointer-events-auto absolute bottom-2 left-2 z-10 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary backdrop-blur-sm transition-colors hover:border-primary hover:bg-black/85"
+          <span
+            className="absolute bottom-2 left-2 z-10 inline-flex cursor-help items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary backdrop-blur-sm ring-1 ring-primary/30 transition-colors hover:bg-black/85 hover:ring-primary/60"
             aria-label="Bekijk chase cards uit deze set"
-            onClick={(e) => {
-              // Prevent underlying Link navigation when the badge is clicked
-              e.preventDefault();
-              e.stopPropagation();
-            }}
           >
             <Sparkles className="size-3" />
             Chase cards
-          </button>
+          </span>
         }
       />
       <HoverCardContent

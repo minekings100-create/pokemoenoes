@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChaseCardsBadge } from "./chase-cards-badge";
 import { HolographicCard } from "./holographic-card";
 import { StockIndicator } from "./stock-indicator";
-import type { ProductCardData } from "@/lib/catalog/types";
+import type { ProductCardData, TopVariant } from "@/lib/catalog/types";
 
 const LANG_LABEL: Record<string, string> = {
   nl: "NL",
@@ -17,68 +17,75 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
   return (
     <HolographicCard>
-      <div className="relative">
-        {/*
-          TCG-card aesthetic: dark frame, brand-yellow border on hover,
-          yellow+purple glow. Link covers the whole card surface for navigation.
-          ChaseCardsBadge is rendered as a SIBLING (not child) of the Link to
-          avoid nested <a> elements — the badge needs its own interactive
-          element (HoverCardTrigger) and browsers forbid button/anchor inside
-          anchor.
-        */}
-        <Link
-          href={`/product/${product.slug}`}
-          className="relative flex h-full flex-col overflow-hidden rounded-xl border border-[rgba(255,255,255,0.08)] bg-neutral-950 p-2 text-neutral-100 shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-[rgba(255,214,10,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.4),0_0_20px_rgba(255,214,10,0.12)]"
-        >
-          <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-neutral-900">
-            {product.image_url ? (
-              <Image
-                src={product.image_url}
-                alt={product.image_alt ?? product.name}
-                fill
-                sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
-                className="object-cover"
-              />
-            ) : null}
-            <span className="absolute left-2 top-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-neutral-100 backdrop-blur-sm">
-              {LANG_LABEL[product.language] ?? product.language}
+      <Link
+        href={`/product/${product.slug}`}
+        className="flex h-full flex-col overflow-hidden rounded-xl border border-[rgba(255,255,255,0.08)] bg-neutral-950 p-2 text-neutral-100 shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-[rgba(255,214,10,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.4),0_0_20px_rgba(255,214,10,0.12)]"
+      >
+        <div className="relative aspect-[3/4] shrink-0 overflow-hidden rounded-lg bg-neutral-900">
+          {product.image_url ? (
+            <Image
+              src={product.image_url}
+              alt={product.image_alt ?? product.name}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
+              className="object-cover"
+            />
+          ) : null}
+
+          {/* Top-left: language */}
+          <span className="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-neutral-100 backdrop-blur-sm">
+            {LANG_LABEL[product.language] ?? product.language}
+          </span>
+
+          {/* Top-right: top condition or grade (null for sealed) */}
+          {product.top_variant ? (
+            <VariantBadge variant={product.top_variant} />
+          ) : null}
+
+          {/* Bottom-left: chase cards badge (sealed products with chase cards only) */}
+          {hasChase ? <ChaseCardsBadge chaseCards={product.chase_cards_top} /> : null}
+        </div>
+
+        {/* Info: fixed-height section so grid cards align */}
+        <div className="flex flex-1 flex-col gap-1 px-1 pb-1 pt-3">
+          {product.set ? (
+            <span className="truncate text-xs uppercase tracking-wide text-neutral-400">
+              {product.set.name}
             </span>
+          ) : (
+            <span className="h-4" aria-hidden />
+          )}
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-tight text-neutral-100">
+            {product.name}
+          </h3>
+          <div className="mt-auto flex items-baseline justify-between gap-2 pt-2">
+            <PriceText
+              minCents={product.min_price_cents}
+              maxCents={product.max_price_cents}
+              minCompareAtCents={product.min_compare_at_cents}
+            />
+            <StockIndicator stock={product.total_stock} />
           </div>
-
-          <div className="flex flex-1 flex-col gap-1 px-1 pb-1 pt-3">
-            {product.set ? (
-              <span className="text-xs uppercase tracking-wider text-neutral-400">
-                {product.set.name}
-              </span>
-            ) : null}
-            <h3 className="line-clamp-2 text-sm font-semibold text-neutral-100">
-              {product.name}
-            </h3>
-            <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-              <PriceText
-                minCents={product.min_price_cents}
-                maxCents={product.max_price_cents}
-                minCompareAtCents={product.min_compare_at_cents}
-              />
-              <StockIndicator stock={product.total_stock} />
-            </div>
-          </div>
-        </Link>
-
-        {hasChase ? (
-          <div className="pointer-events-none absolute inset-0">
-            <ChaseCardsBadge chaseCards={product.chase_cards_top} />
-          </div>
-        ) : null}
-      </div>
+        </div>
+      </Link>
     </HolographicCard>
   );
 }
 
-/**
- * Inline price renderer tuned for the dark TCG frame (neutral-100/500
- * instead of theme-dependent muted-foreground).
- */
+function VariantBadge({ variant }: { variant: TopVariant }) {
+  // Grade and condition share the same chrome so badges stay symmetric across
+  // sealed/raw/graded products. Single-line, shortest possible label.
+  const label =
+    variant.type === "grade" && variant.company
+      ? `${variant.company} ${variant.label.replace(/^PSA\s*|^CGC\s*|^BGS\s*/i, "")}`
+      : variant.label;
+  return (
+    <span className="absolute right-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-neutral-100 backdrop-blur-sm">
+      {label}
+    </span>
+  );
+}
+
 function PriceText({
   minCents,
   maxCents,
@@ -101,17 +108,12 @@ function PriceText({
     : 0;
 
   return (
-    <div className="flex flex-wrap items-baseline gap-1.5">
+    <div className="flex flex-wrap items-baseline gap-1">
       <span className="text-sm font-semibold text-neutral-100">{label}</span>
       {onSale ? (
-        <>
-          <span className="text-xs text-neutral-500 line-through">
-            {format(minCompareAtCents!)}
-          </span>
-          <span className="rounded bg-primary/25 px-1 py-0.5 text-[9px] font-semibold text-primary">
-            −{pct}%
-          </span>
-        </>
+        <span className="rounded bg-primary/25 px-1 py-0.5 text-[9px] font-semibold text-primary">
+          −{pct}%
+        </span>
       ) : null}
     </div>
   );

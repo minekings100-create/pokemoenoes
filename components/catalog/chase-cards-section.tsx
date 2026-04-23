@@ -73,13 +73,18 @@ export function ChaseCardsSection({ cards }: { cards: ChaseCardRow[] }) {
 }
 
 /**
- * Wraps a chase card in an animated rainbow border. The outer element is the
- * conic-gradient itself; an inner black box creates the "ring" by padding.
+ * The rainbow ring sits as an absolute layer BEHIND the card content via a
+ * new isolation context — so hue-rotate + brightness only animate the ring,
+ * never the text and price inside.
  */
 function RainbowChaseCard({ card }: { card: ChaseCardRow }) {
   return (
-    <div className="chase-rainbow-ring rounded-lg p-[2px]">
-      <div className="h-full rounded-[calc(0.5rem-2px)] bg-neutral-950 p-2 text-neutral-100">
+    <div className="relative isolate">
+      <div
+        aria-hidden
+        className="chase-rainbow-ring absolute -inset-[3px] -z-10 rounded-[calc(0.5rem+3px)]"
+      />
+      <div className="rounded-lg bg-neutral-950 p-2 text-neutral-100">
         <ChaseCardBody card={card} />
       </div>
     </div>

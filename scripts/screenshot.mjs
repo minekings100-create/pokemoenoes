@@ -12,6 +12,9 @@ const baseUrl = process.env.SHOT_URL ?? "http://localhost:3000";
 const pages = [
   { slug: "home", path: "/" },
   { slug: "shop", path: "/shop" },
+  { slug: "product-sealed", path: "/product/obsidian-flames-etb-en" },
+  { slug: "product-raw", path: "/product/charizard-ex-obsidian-flames" },
+  { slug: "product-graded", path: "/product/charizard-ex-obf-graded" },
 ];
 
 const viewports = [

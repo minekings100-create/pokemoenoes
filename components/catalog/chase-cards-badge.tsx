@@ -25,13 +25,19 @@ export function ChaseCardsBadge({ chaseCards }: Props) {
       */}
       <HoverCardTrigger
         render={
-          <span
-            className="absolute bottom-2 left-2 z-10 inline-flex cursor-default items-center gap-1 rounded-full border border-primary/40 bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary backdrop-blur-sm transition-colors hover:border-primary hover:bg-black/85"
+          <button
+            type="button"
+            className="pointer-events-auto absolute bottom-2 left-2 z-10 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary backdrop-blur-sm transition-colors hover:border-primary hover:bg-black/85"
             aria-label="Bekijk chase cards uit deze set"
+            onClick={(e) => {
+              // Prevent underlying Link navigation when the badge is clicked
+              e.preventDefault();
+              e.stopPropagation();
+            }}
           >
             <Sparkles className="size-3" />
             Chase cards
-          </span>
+          </button>
         }
       />
       <HoverCardContent

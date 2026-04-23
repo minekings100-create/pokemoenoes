@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { Button } from "@/components/ui/button";
-import { ProductsTable } from "@/components/admin/products-table";
+import { ProductsRealtime } from "@/components/admin/products-realtime";
 
 export default async function AdminProductsPage() {
   const client = createSupabaseAdminClient();
@@ -50,7 +50,7 @@ export default async function AdminProductsPage() {
           </Button>
         </div>
       </div>
-      <ProductsTable rows={rows} />
+      <ProductsRealtime rows={rows} />
     </div>
   );
 }

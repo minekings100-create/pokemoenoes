@@ -1,0 +1,4 @@
+product_name,slug,type,set_slug,language,description,variant_type,variant_value,price_cents,compare_at_price_cents,stock,grading_company,cert_number
+Example Charizard,example-charizard,single,obsidian-flames,en,Charizard ex SIR,condition,NM,4500,,3,,
+Example Charizard,example-charizard,single,obsidian-flames,en,Charizard ex SIR,condition,LP,3800,,2,,
+Example Booster,example-booster,sealed,obsidian-flames,en,Voorbeeld sealed box,none,,5995,,10,,

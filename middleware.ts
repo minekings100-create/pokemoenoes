@@ -45,5 +45,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Match both /admin itself and any /admin/* subpath
+  matcher: ["/admin", "/admin/:path*"],
 };

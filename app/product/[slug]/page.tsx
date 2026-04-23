@@ -159,10 +159,12 @@ export default async function ProductPage({ params }: Props) {
               <VariantSelector variants={product.variants} />
             )}
           </div>
+
+          {/* Chase cards live inline under the CTA for sealed products;
+              compact layout fits the narrow right column. */}
+          <ChaseCardsSection cards={chaseCards} />
         </div>
       </div>
-
-      <ChaseCardsSection cards={chaseCards} />
 
       <RelatedProducts products={related} />
     </div>

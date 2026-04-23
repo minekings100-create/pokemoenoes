@@ -60,7 +60,11 @@ export async function loginAction(
     return { ok: false, error: "Ongeldig e-mail of wachtwoord." };
   }
 
-  const { data: adminRow } = await supabase
+  // Use service_role for this check: RLS on admin_users requires auth.uid(),
+  // which is not reliably set in the same request that just called
+  // signInWithPassword (session cookie not yet round-tripped). The user_id
+  // returned from signIn is already verified by Supabase Auth.
+  const { data: adminRow } = await adminClient
     .from("admin_users")
     .select("is_active")
     .eq("user_id", data.user.id)
